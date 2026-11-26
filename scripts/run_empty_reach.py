@@ -18,7 +18,7 @@ for p in (ROOT, SCRIPTS):
         sys.path.insert(0, str(p))
 
 PACKAGE_ROOT = Path("/home/data/wm-dex1/wm-dex1-mujoco")
-CONFIG_PATH = ROOT / "configs/empty_g1_33dof.yaml"
+CONFIG_PATH = ROOT / "configs/sessions/empty_g1.yaml"
 OUT_DIR = ROOT / "episodes/empty_reach"
 
 # 世界系米，8 点极大间隔（相邻目标约 20–35 cm），方便演示摆臂幅度
@@ -176,7 +176,7 @@ def main() -> int:
         frame_paths.append(path)
 
     try:
-        q16 = reset(session, pin_base=True)
+        q16 = reset(session, chains=["left_arm_dex1"])
         cfg = session.config
         action_dt = float(cfg.get("wm", {}).get("action_dt", 0.0666667))
         g_lim = cfg["limits"]["gripper_motor"]
@@ -229,7 +229,6 @@ def main() -> int:
                 keypoints,
                 data=data,
                 ik_active=ik_left,
-                ik_idle=ik_right,
                 q16_seed=q16,
                 frame_pose=lambda n: body_pose(session.sim, n),
                 path=path,

@@ -4,10 +4,9 @@ import pytest
 from collect.arm_ik import ArmIK, IkFailed
 from collect.body_pose import gripper_center
 from collect.session import open_session, reset
+from tests.conftest import SESSION_YAML, WM_ROOT
 
-PACKAGE_ROOT = __import__("pathlib").Path("/home/data/wm-dex1/wm-dex1-mujoco")
-CONFIG = PACKAGE_ROOT / "config_kitchen.yaml"
-URDF = PACKAGE_ROOT / "assets/g1_29dof_mode_15_with_dex1_1/g1_29dof_mode_15_with_dex1_1.urdf"
+URDF = WM_ROOT / "assets/g1_29dof_mode_15_with_dex1_1/g1_29dof_mode_15_with_dex1_1.urdf"
 
 IK_KW = dict(
     pos_fail=0.02,
@@ -22,13 +21,13 @@ IK_KW = dict(
 
 @pytest.fixture(scope="module")
 def kitchen_ik():
-    session = open_session(CONFIG, PACKAGE_ROOT)
-    reset(session)
+    session = open_session(SESSION_YAML, WM_ROOT)
+    reset(session, chains=["left_arm_dex1", "right_arm_dex1"])
     mesh = URDF.parent
     ik_l = ArmIK(URDF, mesh, session.joints, "left", **IK_KW)
     ik_r = ArmIK(URDF, mesh, session.joints, "right", **IK_KW)
     yield session, ik_l, ik_r
-    session.sim.close()
+    session.close()
 
 
 def test_reduced_nq(kitchen_ik):

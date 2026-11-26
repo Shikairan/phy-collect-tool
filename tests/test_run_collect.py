@@ -1,17 +1,17 @@
 import numpy as np
 import pytest
-
-PACKAGE_ROOT = __import__("pathlib").Path("/home/data/wm-dex1/wm-dex1-mujoco")
-CONFIG = PACKAGE_ROOT / "config_kitchen.yaml"
-URDF = PACKAGE_ROOT / "assets/g1_29dof_mode_15_with_dex1_1/g1_29dof_mode_15_with_dex1_1.urdf"
-
-# import script helpers
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
+
+from collect.arm_ik import ArmIK
+from collect.session import reset
+from tests.conftest import CHAINS, WM_ROOT
+
+URDF = WM_ROOT / "assets/g1_29dof_mode_15_with_dex1_1/g1_29dof_mode_15_with_dex1_1.urdf"
 
 
 def test_first_segment():
@@ -25,9 +25,9 @@ def test_first_segment():
 
 
 def test_check_ee_agree(session):
-    from collect.arm_ik import ArmIK
-    from run_collect import _check_ee_agree, FK_POS_TOL
+    from run_collect import FK_POS_TOL, _check_ee_agree
 
+    reset(session, chains=CHAINS)
     mesh = URDF.parent
     ik_kw = dict(
         pos_fail=0.02,

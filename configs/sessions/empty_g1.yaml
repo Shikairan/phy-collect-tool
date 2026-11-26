@@ -1,0 +1,3 @@
+scene: configs/scenes/empty_floor.yaml
+robot: configs/robots/g1_dex1_arms.yaml
+camera: debug_left

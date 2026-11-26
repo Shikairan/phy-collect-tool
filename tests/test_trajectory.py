@@ -4,12 +4,11 @@ import numpy as np
 import pytest
 
 from collect.arm_ik import IkFailed
-from collect.trajectory import Keypoint, _stitch, compute
 from collect.pose_path import LinearPosePath
+from collect.trajectory import Keypoint, _stitch, compute
+from tests.conftest import CHAINS, SESSION_YAML, WM_ROOT
 
-PACKAGE_ROOT = __import__("pathlib").Path("/home/data/wm-dex1/wm-dex1-mujoco")
-CONFIG = PACKAGE_ROOT / "config_kitchen.yaml"
-URDF = PACKAGE_ROOT / "assets/g1_29dof_mode_15_with_dex1_1/g1_29dof_mode_15_with_dex1_1.urdf"
+URDF = WM_ROOT / "assets/g1_29dof_mode_15_with_dex1_1/g1_29dof_mode_15_with_dex1_1.urdf"
 
 
 class FakePath:
@@ -22,6 +21,7 @@ class FakeIK:
         self.arm = arm
         self._n = 0
         self._fail_after = fail_after
+        self._q16_idx = np.arange(0, 7) if arm == "left" else np.arange(7, 14)
 
     def fk(self, data):
         T = np.eye(4)
@@ -52,14 +52,12 @@ def test_compute_aborts_on_ik_failed():
         Keypoint("left", "f", np.zeros(3), "close"),
     ]
     ik_a = FakeIK("left", fail_after=1)
-    ik_i = FakeIK("right")
     q16 = np.zeros(16)
     with pytest.raises(IkFailed):
         compute(
             kps,
             data=data,
             ik_active=ik_a,
-            ik_idle=ik_i,
             q16_seed=q16,
             frame_pose=lambda n: np.eye(4),
             path=FakePath(),
@@ -69,14 +67,14 @@ def test_compute_aborts_on_ik_failed():
         )
 
 
-def test_compute_short_kitchen_run():
+def test_compute_short_empty_run():
     from collect.arm_ik import ArmIK
     from collect.body_pose import body_pose
     from collect.session import open_session, reset
 
-    session = open_session(CONFIG, PACKAGE_ROOT)
+    session = open_session(SESSION_YAML, WM_ROOT)
     try:
-        q16 = reset(session)
+        q16 = reset(session, chains=CHAINS)
         data = session.sim.data
         qpos0 = np.array(data.qpos, copy=True)
         ik_kw = dict(
@@ -90,7 +88,6 @@ def test_compute_short_kitchen_run():
         )
         mesh = URDF.parent
         ik_l = ArmIK(URDF, mesh, session.joints, "left", **ik_kw)
-        ik_r = ArmIK(URDF, mesh, session.joints, "right", **ik_kw)
         T_pelvis = body_pose(session.sim, "pelvis")
         T_ee = ik_l.fk(data)
         local = np.linalg.inv(T_pelvis) @ T_ee
@@ -103,7 +100,6 @@ def test_compute_short_kitchen_run():
             kps,
             data=data,
             ik_active=ik_l,
-            ik_idle=ik_r,
             q16_seed=q16,
             frame_pose=lambda n: body_pose(session.sim, n),
             path=LinearPosePath(),
@@ -113,5 +109,6 @@ def test_compute_short_kitchen_run():
         )
         assert out.shape[1] == 16
         assert np.allclose(data.qpos, qpos0)
+        assert np.allclose(out[:, 7:14], q16[7:14])
     finally:
-        session.sim.close()
+        session.close()

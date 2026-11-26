@@ -1,0 +1,17 @@
+xml_path: scenes/empty_floor.xml
+physics_dt: 0.002
+robot_mount:
+  xyz: [0.0, 0.0, 0.793]
+  quat_wxyz: [1.0, 0.0, 0.0, 0.0]
+catalog:
+  - name: target_p1
+  - name: target_p2
+  - name: target_p3
+  - name: target_p4
+  - name: target_p5
+  - name: target_p6
+  - name: target_p7
+  - name: target_p8
+cameras:
+  - debug_side
+  - debug_left

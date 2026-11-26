@@ -6,7 +6,7 @@ from dataclasses import dataclass
 import mujoco
 import numpy as np
 
-from collect.arm_ik import ArmIK, IkFailed
+from collect.arm_ik import ArmIK
 from collect.pose_path import PosePath
 
 
@@ -48,6 +48,14 @@ def _stitch(
     return out
 
 
+def _gripper_index(arm: str) -> int:
+    if arm == "left":
+        return 14
+    if arm == "right":
+        return 15
+    raise ValueError(f"arm must be left or right, got {arm!r}")
+
+
 def _dense_poses_and_grips(
     keypoints: Sequence[Keypoint],
     keypoints_T: list[np.ndarray],
@@ -71,7 +79,6 @@ def compute(
     *,
     data: mujoco.MjData,
     ik_active: ArmIK,
-    ik_idle: ArmIK,
     q16_seed: np.ndarray,
     frame_pose: Callable[[str], np.ndarray],
     path: PosePath,
@@ -97,7 +104,6 @@ def compute(
         if orientation is not None
         else ik_active.fk(data)[:3, :3].copy()
     )
-    T_idle = ik_idle.fk(data).copy()
 
     keypoints_T: list[np.ndarray] = []
     for kp in keypoints:
@@ -112,31 +118,16 @@ def compute(
         keypoints_T.append(_make_T(R_kp, p_h[:3]))
 
     dense_T, grips = _dense_poses_and_grips(keypoints, keypoints_T, path, step_m)
-
-    if arm == "left":
-        seed_a = q16_seed[0:7].copy()
-        seed_i = q16_seed[7:14].copy()
-        idle_grip = float(q16_seed[15])
-    else:
-        seed_a = q16_seed[7:14].copy()
-        seed_i = q16_seed[0:7].copy()
-        idle_grip = float(q16_seed[14])
-
+    g_idx = _gripper_index(arm)
+    seed_a = q16_seed[ik_active._q16_idx].copy()
     rows: list[np.ndarray] = []
     for k, T_k in enumerate(dense_T):
-        try:
-            q_a = ik_active.solve(data, T_k, seed_a)
-            seed_a = q_a
-            q_i = ik_idle.solve(data, T_idle, seed_i)
-            seed_i = q_i
-        except IkFailed:
-            raise
-        g_act = _gripper_value(grips[k], gripper_open, gripper_closed)
-        if arm == "left":
-            rows.append(_stitch(q_a, q_i, g_act, idle_grip))
-        else:
-            rows.append(_stitch(q_i, q_a, idle_grip, g_act))
-
+        q_a = ik_active.solve(data, T_k, seed_a)
+        seed_a = q_a
+        row = q16_seed.copy()
+        row[ik_active._q16_idx] = q_a
+        row[g_idx] = _gripper_value(grips[k], gripper_open, gripper_closed)
+        rows.append(row)
     return np.stack(rows, axis=0)
 
 
@@ -145,7 +136,6 @@ def compute_dense(
     *,
     data: mujoco.MjData,
     ik_active: ArmIK,
-    ik_idle: ArmIK,
     q16_seed: np.ndarray,
     arm: str,
     gripper_flag: str,
@@ -160,31 +150,16 @@ def compute_dense(
     if len(poses) < 1:
         raise ValueError("need at least one pose")
     q16_seed = np.asarray(q16_seed, dtype=np.float64).reshape(16)
-    T_idle = ik_idle.fk(data).copy()
-
-    if arm == "left":
-        seed_a = q16_seed[0:7].copy()
-        seed_i = q16_seed[7:14].copy()
-        idle_grip = float(q16_seed[15])
-    else:
-        seed_a = q16_seed[7:14].copy()
-        seed_i = q16_seed[0:7].copy()
-        idle_grip = float(q16_seed[14])
-
     g_act = _gripper_value(gripper_flag, gripper_open, gripper_closed)
+    g_idx = _gripper_index(arm)
+    seed_a = q16_seed[ik_active._q16_idx].copy()
     rows: list[np.ndarray] = []
     for T_k in poses:
         T_k = np.asarray(T_k, dtype=np.float64).reshape(4, 4)
-        try:
-            q_a = ik_active.solve(data, T_k, seed_a)
-            seed_a = q_a
-            q_i = ik_idle.solve(data, T_idle, seed_i)
-            seed_i = q_i
-        except IkFailed:
-            raise
-        if arm == "left":
-            rows.append(_stitch(q_a, q_i, g_act, idle_grip))
-        else:
-            rows.append(_stitch(q_i, q_a, idle_grip, g_act))
-
+        q_a = ik_active.solve(data, T_k, seed_a)
+        seed_a = q_a
+        row = q16_seed.copy()
+        row[ik_active._q16_idx] = q_a
+        row[g_idx] = g_act
+        rows.append(row)
     return np.stack(rows, axis=0)

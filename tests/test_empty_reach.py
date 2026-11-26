@@ -7,18 +7,17 @@ import pytest
 
 from collect.body_pose import body_pose, set_body_pos
 from collect.session import open_session, reset
+from tests.conftest import CHAINS, SESSION_YAML, WM_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE_ROOT = Path("/home/data/wm-dex1/wm-dex1-mujoco")
-CONFIG = ROOT / "configs/empty_g1_33dof.yaml"
 
 
 @pytest.fixture()
 def empty_session():
-    session = open_session(CONFIG, PACKAGE_ROOT)
-    reset(session, pin_base=True)
+    session = open_session(SESSION_YAML, WM_ROOT)
+    reset(session, chains=CHAINS)
     yield session
-    session.sim.close()
+    session.close()
 
 
 def test_empty_scene_loads(empty_session):
@@ -42,6 +41,10 @@ def test_debug_side_renders(empty_session):
         empty_session.sim.model, mujoco.mjtObj.mjOBJ_CAMERA, "debug_side"
     )
     assert cid >= 0
+    empty_session.config["camera"]["mjcf_name"] = "debug_side"
+    if empty_session.sim.renderer is not None:
+        empty_session.sim.renderer.close()
+        empty_session.sim.renderer = None
     assert empty_session.config["camera"]["height"] == 480
     assert empty_session.config["camera"]["width"] == 640
     try:
@@ -55,15 +58,14 @@ def test_debug_side_renders(empty_session):
 
 
 def test_overlay_projection():
-    import mujoco
     import sys
 
     sys.path.insert(0, str(ROOT / "scripts"))
     from overlay import world_to_pixel
 
-    session = open_session(CONFIG, PACKAGE_ROOT)
+    session = open_session(SESSION_YAML, WM_ROOT)
     try:
-        reset(session)
+        reset(session, chains=CHAINS)
         import mujoco as mj
 
         mj.mj_forward(session.sim.model, session.sim.data)
@@ -78,4 +80,4 @@ def test_overlay_projection():
         behind = cpos + R @ np.array([0.0, 0.0, 0.5])
         assert world_to_pixel(session.sim.model, session.sim.data, cam, behind, w, h) is None
     finally:
-        session.sim.close()
+        session.close()

@@ -1,0 +1,13 @@
+xml_path: scenes/table_mug.xml
+physics_dt: 0.002
+robot_mount:
+  xyz: [0.0, 0.0, 0.793]
+  quat_wxyz: [0.70710678, 0.0, 0.0, 0.70710678]
+catalog:
+  - name: mug
+    pos: [-0.10, 0.42, 0.74]
+    quat_wxyz: [1.0, 0.0, 0.0, 0.0]
+  - name: table
+cameras:
+  - debug_side
+  - debug_left

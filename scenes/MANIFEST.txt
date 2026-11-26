@@ -1,0 +1,3 @@
+thor_kitchen bundle 20261126
+files=347 size=60M
+source_xml=/home/data/gfkd_robotworker/wm-dex1-mujoco/assets/thor_kitchen/kitchen_flat.xml

@@ -1,0 +1,215 @@
+xml_path: /home/data/wm-dex1/wm-dex1-mujoco/assets/g1_29dof_mode_15_with_dex1_1/g1_33dof.xml
+mesh_dir: /home/data/wm-dex1/wm-dex1-mujoco/assets/g1_29dof_mode_15_with_dex1_1
+urdf_path: /home/data/wm-dex1/wm-dex1-mujoco/assets/g1_29dof_mode_15_with_dex1_1/g1_29dof_mode_15_with_dex1_1.urdf
+keyframe: stand
+root_body: pelvis
+floating_joint: floating_base_joint
+locks:
+- floating_base
+- left_hip_pitch_joint
+- left_hip_roll_joint
+- left_hip_yaw_joint
+- left_knee_joint
+- left_ankle_pitch_joint
+- left_ankle_roll_joint
+- right_hip_pitch_joint
+- right_hip_roll_joint
+- right_hip_yaw_joint
+- right_knee_joint
+- right_ankle_pitch_joint
+- right_ankle_roll_joint
+- waist_yaw_joint
+- waist_roll_joint
+- waist_pitch_joint
+chains:
+  left_arm_dex1:
+    joints:
+    - left_shoulder_pitch_joint
+    - left_shoulder_roll_joint
+    - left_shoulder_yaw_joint
+    - left_elbow_joint
+    - left_wrist_roll_joint
+    - left_wrist_pitch_joint
+    - left_wrist_yaw_joint
+    ee_body: left_dex1_base_link
+    ee_offset:
+    - 0.073
+    - 0.0
+    - 0.0
+    gripper: left_gripper_motor
+  right_arm_dex1:
+    joints:
+    - right_shoulder_pitch_joint
+    - right_shoulder_roll_joint
+    - right_shoulder_yaw_joint
+    - right_elbow_joint
+    - right_wrist_roll_joint
+    - right_wrist_pitch_joint
+    - right_wrist_yaw_joint
+    ee_body: right_dex1_base_link
+    ee_offset:
+    - 0.073
+    - 0.0
+    - 0.0
+    gripper: right_gripper_motor
+record:
+  order:
+  - left_shoulder_pitch
+  - left_shoulder_roll
+  - left_shoulder_yaw
+  - left_elbow
+  - left_wrist_roll
+  - left_wrist_pitch
+  - left_wrist_yaw
+  - right_shoulder_pitch
+  - right_shoulder_roll
+  - right_shoulder_yaw
+  - right_elbow
+  - right_wrist_roll
+  - right_wrist_pitch
+  - right_wrist_yaw
+  - left_gripper_motor
+  - right_gripper_motor
+  entries:
+    left_shoulder_pitch:
+      joint_name: left_shoulder_pitch_joint
+      actuator_name: left_shoulder_pitch_joint
+      sign: 1.0
+      q_offset: 0.0
+    left_shoulder_roll:
+      joint_name: left_shoulder_roll_joint
+      actuator_name: left_shoulder_roll_joint
+      sign: 1.0
+      q_offset: 0.0
+    left_shoulder_yaw:
+      joint_name: left_shoulder_yaw_joint
+      actuator_name: left_shoulder_yaw_joint
+      sign: 1.0
+      q_offset: 0.0
+    left_elbow:
+      joint_name: left_elbow_joint
+      actuator_name: left_elbow_joint
+      sign: 1.0
+      q_offset: 0.0
+    left_wrist_roll:
+      joint_name: left_wrist_roll_joint
+      actuator_name: left_wrist_roll_joint
+      sign: 1.0
+      q_offset: 0.0
+    left_wrist_pitch:
+      joint_name: left_wrist_pitch_joint
+      actuator_name: left_wrist_pitch_joint
+      sign: 1.0
+      q_offset: 0.0
+    left_wrist_yaw:
+      joint_name: left_wrist_yaw_joint
+      actuator_name: left_wrist_yaw_joint
+      sign: 1.0
+      q_offset: 0.0
+    right_shoulder_pitch:
+      joint_name: right_shoulder_pitch_joint
+      actuator_name: right_shoulder_pitch_joint
+      sign: 1.0
+      q_offset: 0.0
+    right_shoulder_roll:
+      joint_name: right_shoulder_roll_joint
+      actuator_name: right_shoulder_roll_joint
+      sign: 1.0
+      q_offset: 0.0
+    right_shoulder_yaw:
+      joint_name: right_shoulder_yaw_joint
+      actuator_name: right_shoulder_yaw_joint
+      sign: 1.0
+      q_offset: 0.0
+    right_elbow:
+      joint_name: right_elbow_joint
+      actuator_name: right_elbow_joint
+      sign: 1.0
+      q_offset: 0.0
+    right_wrist_roll:
+      joint_name: right_wrist_roll_joint
+      actuator_name: right_wrist_roll_joint
+      sign: 1.0
+      q_offset: 0.0
+    right_wrist_pitch:
+      joint_name: right_wrist_pitch_joint
+      actuator_name: right_wrist_pitch_joint
+      sign: 1.0
+      q_offset: 0.0
+    right_wrist_yaw:
+      joint_name: right_wrist_yaw_joint
+      actuator_name: right_wrist_yaw_joint
+      sign: 1.0
+      q_offset: 0.0
+    left_gripper_motor:
+      joint_name: left_dex1_finger_joint_1
+      actuator_name: left_dex1_finger_joint_1
+      sign: 1.0
+      q_offset: 0.0
+      motor_to_sim:
+        scale: 0.0087155963
+        bias: -0.023
+    right_gripper_motor:
+      joint_name: right_dex1_finger_joint_1
+      actuator_name: right_dex1_finger_joint_1
+      sign: 1.0
+      q_offset: 0.0
+      motor_to_sim:
+        scale: 0.0087155963
+        bias: -0.023
+pd:
+  traj_interp: true
+  path_smooth: false
+  path_smooth_degree: 5
+  max_pos_speed: 6.283185307179586
+  arm_shoulder_elbow:
+    kp: 80.0
+    kd: 3.0
+  arm_wrist:
+    kp: 40.0
+    kd: 1.5
+  gripper:
+    kp: 400.0
+    kd: 8.0
+  leg:
+    kp: 500.0
+    kd: 8.0
+  waist:
+    kp: 150.0
+    kd: 4.0
+  tau_limit_default: 88.0
+  follow_actuators: &id001
+    left_dex1_finger_joint_2: left_dex1_finger_joint_1
+    right_dex1_finger_joint_2: right_dex1_finger_joint_1
+  tau_limit:
+    left_shoulder_pitch_joint: 25.0
+    left_shoulder_roll_joint: 25.0
+    left_shoulder_yaw_joint: 25.0
+    left_elbow_joint: 25.0
+    left_wrist_roll_joint: 5.0
+    left_wrist_pitch_joint: 5.0
+    left_wrist_yaw_joint: 5.0
+    right_shoulder_pitch_joint: 25.0
+    right_shoulder_roll_joint: 25.0
+    right_shoulder_yaw_joint: 25.0
+    right_elbow_joint: 25.0
+    right_wrist_roll_joint: 5.0
+    right_wrist_pitch_joint: 5.0
+    right_wrist_yaw_joint: 5.0
+    left_dex1_finger_joint_1: 20.0
+    left_dex1_finger_joint_2: 20.0
+    right_dex1_finger_joint_1: 20.0
+    right_dex1_finger_joint_2: 20.0
+    left_ankle_pitch_joint: 50.0
+    left_ankle_roll_joint: 50.0
+    right_ankle_pitch_joint: 50.0
+    right_ankle_roll_joint: 50.0
+    waist_roll_joint: 50.0
+    waist_pitch_joint: 50.0
+limits:
+  joint_velocity: 8.0
+  gripper_motor:
+    min: 0.0
+    max: 5.45
+follow_actuators: *id001
+action_dt: 0.0666667

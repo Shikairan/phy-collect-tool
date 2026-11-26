@@ -55,8 +55,10 @@ class ArmIK:
         urdf_path: Path,
         mesh_dir: Path,
         joint_map,
-        arm: str,
+        arm: str | None = None,
         *,
+        joint_names: list[str] | None = None,
+        name: str | None = None,
         pos_fail: float,
         w_trans: float,
         w_rot: float,
@@ -65,9 +67,28 @@ class ArmIK:
         ipopt_max_iter: int,
         ipopt_tol: float,
     ) -> None:
-        if arm not in ("left", "right"):
-            raise ValueError("arm must be 'left' or 'right'")
+        if joint_names is None:
+            if arm not in ("left", "right"):
+                raise ValueError("arm must be 'left' or 'right' when joint_names is omitted")
+            expected_names = _arm_joint_names(joint_map, arm)
+            lo = 0 if arm == "left" else 7
+            self._q16_idx = np.arange(lo, lo + 7)
+        else:
+            expected_names = list(joint_names)
+            idx = []
+            by_jname = {
+                mujoco.mj_id2name(joint_map.model, mujoco.mjtObj.mjOBJ_JOINT, e.joint_id): i
+                for i, e in enumerate(joint_map._entries)
+            }
+            for jn in expected_names:
+                if jn not in by_jname:
+                    raise ValueError(f"joint {jn} not in record layout")
+                idx.append(by_jname[jn])
+            self._q16_idx = np.array(idx, dtype=int)
+            if arm is None:
+                arm = "left" if expected_names[0].startswith("left_") else "right"
         self.arm = arm
+        self.name = name or arm
         self.pos_fail = float(pos_fail)
         self.joint_map = joint_map
         self._pelvis_bid = mujoco.mj_name2id(
@@ -76,11 +97,10 @@ class ArmIK:
         if self._pelvis_bid < 0:
             raise RuntimeError("pelvis body missing in MjModel")
 
-        lo = 0 if arm == "left" else 7
         self._qpos_adr = np.array(
-            [joint_map._entries[i].qpos_adr for i in range(lo, lo + 7)], dtype=int
+            [joint_map._entries[i].qpos_adr for i in self._q16_idx], dtype=int
         )
-        expected_names = _arm_joint_names(joint_map, arm)
+        nq = len(expected_names)
 
         self.robot = pin.RobotWrapper.BuildFromURDF(str(urdf_path), str(mesh_dir))
         active = set(expected_names)
@@ -90,8 +110,8 @@ class ArmIK:
             list_of_joints_to_lock=lock,
             reference_configuration=ref,
         )
-        if self.reduced.model.nq != 7:
-            raise RuntimeError(f"expected nq=7, got {self.reduced.model.nq}")
+        if self.reduced.model.nq != nq:
+            raise RuntimeError(f"expected nq={nq}, got {self.reduced.model.nq}")
 
         pin_names = []
         for j in self.reduced.model.joints[1:]:
@@ -102,8 +122,8 @@ class ArmIK:
                 f"Pinocchio joint order {pin_names} != joint_map {expected_names}"
             )
 
-        wrist = f"{arm}_wrist_yaw_joint"
-        ee_name = "L_ee" if arm == "left" else "R_ee"
+        wrist = expected_names[-1]
+        ee_name = f"{self.name}_ee"
         self.reduced.model.addFrame(
             pin.Frame(
                 ee_name,
@@ -117,7 +137,7 @@ class ArmIK:
 
         cmodel = cpin.Model(self.reduced.model)
         cdata = cmodel.createData()
-        cq = casadi.SX.sym("q", 7)
+        cq = casadi.SX.sym("q", nq)
         cTf = casadi.SX.sym("tf", 4, 4)
         cpin.framesForwardKinematics(cmodel, cdata, cq)
         trans_err = cdata.oMf[self._ee_id].translation - cTf[:3, 3]
@@ -128,8 +148,8 @@ class ArmIK:
         self._rot_fn = casadi.Function("rot_err", [cq, cTf], [rot_err])
 
         self.opti = casadi.Opti()
-        self.var_q = self.opti.variable(7)
-        self.var_q_last = self.opti.parameter(7)
+        self.var_q = self.opti.variable(nq)
+        self.var_q_last = self.opti.parameter(nq)
         self.param_tf = self.opti.parameter(4, 4)
         trans_cost = casadi.sumsqr(self._trans_fn(self.var_q, self.param_tf))
         rot_cost = casadi.sumsqr(self._rot_fn(self.var_q, self.param_tf))
@@ -165,7 +185,7 @@ class ArmIK:
         return np.array(data.qpos[self._qpos_adr], dtype=np.float64, copy=True)
 
     def _fk_pelvis(self, q7: np.ndarray) -> np.ndarray:
-        q7 = np.asarray(q7, dtype=np.float64).reshape(7)
+        q7 = np.asarray(q7, dtype=np.float64).reshape(-1)
         pin.forwardKinematics(self.reduced.model, self.reduced_data, q7)
         pin.updateFramePlacements(self.reduced.model, self.reduced_data)
         return self.reduced_data.oMf[self._ee_id].homogeneous.copy()
@@ -186,7 +206,7 @@ class ArmIK:
         self, data: mujoco.MjData, target_T: np.ndarray, seed_q: np.ndarray
     ) -> np.ndarray:
         target_T = np.asarray(target_T, dtype=np.float64).reshape(4, 4)
-        seed_q = np.asarray(seed_q, dtype=np.float64).reshape(7)
+        seed_q = np.asarray(seed_q, dtype=np.float64).reshape(-1)
         T_w_p = self._T_world_pelvis(data)
         T_pelvis_tgt = np.linalg.inv(T_w_p) @ target_T
 
@@ -197,7 +217,7 @@ class ArmIK:
             self.opti.set_value(self.param_tf, T_pelvis_tgt)
             self.opti.set_value(self.var_q_last, seed_q)
             self.opti.solve()
-            sol_q = np.array(self.opti.value(self.var_q), dtype=np.float64).reshape(7)
+            sol_q = np.array(self.opti.value(self.var_q), dtype=np.float64).reshape(-1)
         except Exception:
             raise IkFailed(seed_pos, seed_rot, self.arm) from None
 

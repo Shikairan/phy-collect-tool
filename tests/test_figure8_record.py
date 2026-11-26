@@ -1,22 +1,17 @@
 from __future__ import annotations
 
-from pathlib import Path
-
 import numpy as np
 
 from collect.execute import Executor
 from collect.record import EpisodeBuffer
 from collect.session import open_session, reset
-
-ROOT = Path(__file__).resolve().parents[1]
-PACKAGE_ROOT = Path("/home/data/wm-dex1/wm-dex1-mujoco")
-CONFIG = ROOT / "configs/empty_g1_33dof.yaml"
+from tests.conftest import CHAINS, SESSION_YAML, WM_ROOT
 
 
 def test_step_capture_save_two_rows(tmp_path):
-    session = open_session(CONFIG, PACKAGE_ROOT)
+    session = open_session(SESSION_YAML, WM_ROOT)
     try:
-        q16 = reset(session, pin_base=True)
+        q16 = reset(session, chains=CHAINS)
         action_dt = float(session.config.get("wm", {}).get("action_dt", 0.0666667))
         buf = EpisodeBuffer("figure8 test", action_dt)
         executor = Executor(session)
@@ -33,4 +28,4 @@ def test_step_capture_save_two_rows(tmp_path):
         assert state.shape == (2, 16)
         assert action.shape == state.shape
     finally:
-        session.sim.close()
+        session.close()

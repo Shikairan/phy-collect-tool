@@ -100,7 +100,6 @@ def main() -> int:
                 keypoints,
                 data=session.sim.data,
                 ik_active=ik_left,
-                ik_idle=ik_right,
                 q16_seed=q16,
                 frame_pose=lambda n: body_pose(session.sim, n),
                 path=LinearPosePath(),
