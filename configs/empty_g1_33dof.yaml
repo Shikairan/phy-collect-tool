@@ -1,0 +1,240 @@
+sim:
+  xml_path: /home/data/mujoco-collect-tool/scenes/empty_g1_33dof.xml
+  physics_dt: 0.002
+  fixed_base: false
+  keyframe: stand
+
+camera:
+  mjcf_name: debug_side
+  width: 640
+  height: 480
+  # kitchen cam fovy is 70 in 33DoF XML; Dual example is head-down tabletop.
+  wire_color_order: rgb
+
+
+joint_map:
+  order:
+    - left_shoulder_pitch
+    - left_shoulder_roll
+    - left_shoulder_yaw
+    - left_elbow
+    - left_wrist_roll
+    - left_wrist_pitch
+    - left_wrist_yaw
+    - right_shoulder_pitch
+    - right_shoulder_roll
+    - right_shoulder_yaw
+    - right_elbow
+    - right_wrist_roll
+    - right_wrist_pitch
+    - right_wrist_yaw
+    - left_gripper_motor
+    - right_gripper_motor
+  entries:
+    left_shoulder_pitch:
+      joint_name: left_shoulder_pitch_joint
+      actuator_name: left_shoulder_pitch_joint
+      sign: 1.0
+      q_offset: 0.0
+    left_shoulder_roll:
+      joint_name: left_shoulder_roll_joint
+      actuator_name: left_shoulder_roll_joint
+      sign: 1.0
+      q_offset: 0.0
+    left_shoulder_yaw:
+      joint_name: left_shoulder_yaw_joint
+      actuator_name: left_shoulder_yaw_joint
+      sign: 1.0
+      q_offset: 0.0
+    left_elbow:
+      joint_name: left_elbow_joint
+      actuator_name: left_elbow_joint
+      sign: 1.0
+      q_offset: 0.0
+    left_wrist_roll:
+      joint_name: left_wrist_roll_joint
+      actuator_name: left_wrist_roll_joint
+      sign: 1.0
+      q_offset: 0.0
+    left_wrist_pitch:
+      joint_name: left_wrist_pitch_joint
+      actuator_name: left_wrist_pitch_joint
+      sign: 1.0
+      q_offset: 0.0
+    left_wrist_yaw:
+      joint_name: left_wrist_yaw_joint
+      actuator_name: left_wrist_yaw_joint
+      sign: 1.0
+      q_offset: 0.0
+    right_shoulder_pitch:
+      joint_name: right_shoulder_pitch_joint
+      actuator_name: right_shoulder_pitch_joint
+      sign: 1.0
+      q_offset: 0.0
+    right_shoulder_roll:
+      joint_name: right_shoulder_roll_joint
+      actuator_name: right_shoulder_roll_joint
+      sign: 1.0
+      q_offset: 0.0
+    right_shoulder_yaw:
+      joint_name: right_shoulder_yaw_joint
+      actuator_name: right_shoulder_yaw_joint
+      sign: 1.0
+      q_offset: 0.0
+    right_elbow:
+      joint_name: right_elbow_joint
+      actuator_name: right_elbow_joint
+      sign: 1.0
+      q_offset: 0.0
+    right_wrist_roll:
+      joint_name: right_wrist_roll_joint
+      actuator_name: right_wrist_roll_joint
+      sign: 1.0
+      q_offset: 0.0
+    right_wrist_pitch:
+      joint_name: right_wrist_pitch_joint
+      actuator_name: right_wrist_pitch_joint
+      sign: 1.0
+      q_offset: 0.0
+    right_wrist_yaw:
+      joint_name: right_wrist_yaw_joint
+      actuator_name: right_wrist_yaw_joint
+      sign: 1.0
+      q_offset: 0.0
+    left_gripper_motor:
+      joint_name: left_dex1_finger_joint_1
+      actuator_name: left_dex1_finger_joint_1
+      sign: 1.0
+      q_offset: 0.0
+      motor_to_sim:
+        # motor 0..5.45 -> prismatic -0.023..0.0245 m (closed..open), official 33DoF
+        scale: 0.0087155963
+        bias: -0.023
+    right_gripper_motor:
+      joint_name: right_dex1_finger_joint_1
+      actuator_name: right_dex1_finger_joint_1
+      sign: 1.0
+      q_offset: 0.0
+      motor_to_sim:
+        scale: 0.0087155963
+        bias: -0.023
+
+stand:
+  kind: hold_q
+  keyframe: stand
+  period_s: 5.0
+  leg_waist_actuators:
+    - left_hip_pitch_joint
+    - left_hip_roll_joint
+    - left_hip_yaw_joint
+    - left_knee_joint
+    - left_ankle_pitch_joint
+    - left_ankle_roll_joint
+    - right_hip_pitch_joint
+    - right_hip_roll_joint
+    - right_hip_yaw_joint
+    - right_knee_joint
+    - right_ankle_pitch_joint
+    - right_ankle_roll_joint
+    - waist_yaw_joint
+    - waist_roll_joint
+    - waist_pitch_joint
+
+pd:
+  traj_interp: true
+  path_smooth: false
+  path_smooth_degree: 5
+  max_pos_speed: 6.283185307179586
+  arm_shoulder_elbow:
+    kp: 80.0
+    kd: 3.0
+  arm_wrist:
+    kp: 40.0
+    kd: 1.5
+  gripper:
+    kp: 400.0
+    kd: 8.0
+  leg:
+    kp: 500.0
+    kd: 8.0
+  waist:
+    kp: 150.0
+    kd: 4.0
+  tau_limit_default: 88.0
+  follow_actuators:
+    left_dex1_finger_joint_2: left_dex1_finger_joint_1
+    right_dex1_finger_joint_2: right_dex1_finger_joint_1
+  tau_limit:
+    left_shoulder_pitch_joint: 25.0
+    left_shoulder_roll_joint: 25.0
+    left_shoulder_yaw_joint: 25.0
+    left_elbow_joint: 25.0
+    left_wrist_roll_joint: 5.0
+    left_wrist_pitch_joint: 5.0
+    left_wrist_yaw_joint: 5.0
+    right_shoulder_pitch_joint: 25.0
+    right_shoulder_roll_joint: 25.0
+    right_shoulder_yaw_joint: 25.0
+    right_elbow_joint: 25.0
+    right_wrist_roll_joint: 5.0
+    right_wrist_pitch_joint: 5.0
+    right_wrist_yaw_joint: 5.0
+    left_dex1_finger_joint_1: 20.0
+    left_dex1_finger_joint_2: 20.0
+    right_dex1_finger_joint_1: 20.0
+    right_dex1_finger_joint_2: 20.0
+    left_ankle_pitch_joint: 50.0
+    left_ankle_roll_joint: 50.0
+    right_ankle_pitch_joint: 50.0
+    right_ankle_roll_joint: 50.0
+    waist_roll_joint: 50.0
+    waist_pitch_joint: 50.0
+
+feedforward:
+  mode: off
+
+wm:
+  ckpt: weights/unifolm_wma_dual.ckpt
+  config: /home/data/wm-dex1/configs/inference/world_model_decision_making.yaml
+  data_dir: /home/data/wm-dex1/examples/world_model_interaction_prompts
+  instruction: "pick up the cup"
+  horizon: 16
+  action_dt: 0.0666667
+  history_dt: 0.0666667
+  ddim_steps: 50
+  ddim_eta: 0.0
+  frame_stride: 3
+  unconditional_guidance_scale: 1.0
+  timestep_spacing: uniform
+  guidance_rescale: 0.0
+  save_results: false
+  exe_steps: 4
+
+limits:
+  joint_velocity: 8.0
+  gripper_motor:
+    min: 0.0
+    max: 5.45
+
+run:
+  mode: kitchen_reach
+  sim_duration_s: 5.0
+  log_dir: logs
+
+init_pose_g1_dex1:
+  - 0.10559805
+  - 0.02726714
+  - -0.01210221
+  - -0.33341318
+  - -0.22513399
+  - -0.02627627
+  - -0.15437093
+  - 0.1273793
+  - -0.1674708
+  - -0.11544029
+  - -0.40095493
+  - 0.44332668
+  - 0.11566751
+  - 0.3936641
+  - 5.4
+  - 5.4

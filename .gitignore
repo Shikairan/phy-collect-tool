@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+
+# 采集产物（体积大，不纳入版本库；元数据在变更日志中说明）
+episodes/
+
+# 本地/秘密
+.env
+.env.*
+
+# 编辑器
+.idea/
+.vscode/
+*.swp
