@@ -8,6 +8,7 @@ catalog:
     pos: [-0.10, 0.42, 0.74]
     quat_wxyz: [1.0, 0.0, 0.0, 0.0]
   - name: table
+  - name: place_spot
 cameras:
   - debug_side
   - debug_left

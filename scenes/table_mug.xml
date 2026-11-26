@@ -25,6 +25,12 @@
       <geom name="table_leg_br" type="box" pos="0.62 0.34 0.34" size="0.04 0.04 0.34" material="table_mat" condim="3" friction="1 0.005 0.0001"/>
     </body>
 
+    <body name="place_spot" pos="0.20 0.75 0.741">
+      <geom name="place_spot_geom" type="cylinder" size="0.05 0.001"
+            rgba="0.90 0.15 0.15 1" group="1"
+            contype="0" conaffinity="0" density="0"/>
+    </body>
+
     <body name="mug" pos="-0.10 0.42 0.74">
       <freejoint name="mug_freejoint"/>
       <!-- Objects/Mug_77db6e4d from thor_kitchen -->

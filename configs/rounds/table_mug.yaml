@@ -1,0 +1,28 @@
+session: configs/sessions/table_g1.yaml
+seed: 0
+mug_body: mug
+spot_body: place_spot
+table_body: table
+mug_visual_geoms: [thor_part_18, thor_part_19]
+table_visual_geoms: [table_top, table_leg_fl, table_leg_fr, table_leg_bl, table_leg_br]
+mug_visual_materials: [thor_material_5, thor_material_6]
+table_visual_materials: [table_mat]
+arm_chains:
+  left: left_arm_dex1
+  right: right_arm_dex1
+left_if_x_lt: 0.0
+mug_box:
+  xyz_min: [-0.55, 0.45, 0.85]
+  xyz_max: [0.55, 1.05, 1.25]
+spot_xy_min: [-0.64, 0.41]
+spot_xy_max: [0.64, 1.09]
+spot_z: 0.741
+overlap_xy: 0.10
+contact_dist: -0.002
+rgba_min: [0.10, 0.10, 0.10, 1.0]
+rgba_max: [1.00, 1.00, 1.00, 1.0]
+resample_max: 32
+settle:
+  max_steps: 750
+  still_steps: 20
+  speed_eps: 0.05
