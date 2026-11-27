@@ -1,0 +1,58 @@
+round_yaml: configs/rounds/table_mug.yaml
+seed: 0
+wm_root: /home/data/wm-dex1/wm-dex1-mujoco
+instruction: Pack the cylinder on the round spot
+episodes_dir: episodes
+tilt_skip_deg: 35
+handle_axis_local: [0.0, -1.0, 0.0]
+mug_up_local: [0.0, 0.0, 1.0]
+handle_sector_deg: 35
+pinch_radius: 0.0
+pinch_height: 0.055
+straddle_gap: 0.095
+pinch_gap: 0.02
+pinch_hold_s: 1.00
+pinch_settle_s: 0.60
+approach_standoff: 0.08
+approach_pos_fail: 0.04
+approach_xy_fail: 0.01
+approach_rot_fail: 1.00
+descent_rot_fail: 0.15
+descent_z_tol: 0.015
+hover_pos_fail: 0.05
+approach_clearance_z: 0.96
+retreat_standoff: 0.08
+wrist_tilt_deg: 30
+grasp_pitch_deg: 0
+grasp_yaw_deg: 0
+grasp_above_center_m: 0.02
+ik_to_opening_m: 0.047
+lift_z_min: 0.05
+lift_z_max: 0.10
+hover_z_min: 0.05
+hover_z_max: 0.10
+table_z: 0.74
+success_xy: 0.05
+success_tilt_deg: 15
+success_z_tol: 0.02
+lifted_min_dz: 0.04
+lifted_max_xy: 0.15
+settle_s: 0.50
+step_m: 0.02
+home_joint_step: 0.05
+ik:
+  pos_fail: 0.12
+  w_trans: 50.0
+  w_rot: 1.0
+  w_reg: 0.02
+  w_smooth: 0.1
+  ipopt_max_iter: 80
+  ipopt_tol: 1.0e-6
+ik_grasp:
+  pos_fail: 0.08
+  w_trans: 600.0
+  w_rot: 3.5
+  w_reg: 0.002
+  w_smooth: 0.02
+  ipopt_max_iter: 150
+  ipopt_tol: 1.0e-6

@@ -7,7 +7,7 @@ import mujoco
 import numpy as np
 import pytest
 
-from collect.body_pose import body_id
+from collect.body_pose import body_id, body_pose
 from collect.catalog import apply_catalog_positions
 from collect.round_env import RoundEnv, _free_qadr
 
@@ -68,12 +68,12 @@ def test_two_resets_differ(env):
     q0 = _mug_qpos(env.session)
     s0 = _spot_xy(env.session)
     c0 = _geom_rgba(env.session, "table_top")
-    m0 = _geom_rgba(env.session, "thor_part_18")
+    m0 = _geom_rgba(env.session, "mug_cyl_visual")
     env.reset()
     q1 = _mug_qpos(env.session)
     s1 = _spot_xy(env.session)
     c1 = _geom_rgba(env.session, "table_top")
-    m1 = _geom_rgba(env.session, "thor_part_18")
+    m1 = _geom_rgba(env.session, "mug_cyl_visual")
     pose_diff = (not np.allclose(q0, q1, atol=1e-8)) or (not np.allclose(s0, s1, atol=1e-8))
     color_diff = (not np.allclose(c0, c1, atol=1e-8)) or (not np.allclose(m0, m1, atol=1e-8))
     assert pose_diff and color_diff
@@ -94,8 +94,8 @@ def test_seed_reproducible():
             atol=1e-7,
         )
         assert np.allclose(
-            _geom_rgba(a.session, "thor_part_18"),
-            _geom_rgba(b.session, "thor_part_18"),
+            _geom_rgba(a.session, "mug_cyl_visual"),
+            _geom_rgba(b.session, "mug_cyl_visual"),
             atol=1e-7,
         )
     finally:
@@ -105,11 +105,12 @@ def test_seed_reproducible():
 
 def test_color_not_leaked(env):
     env.reset()
-    first = _geom_rgba(env.session, "table_top")
+    first = _geom_rgba(env.session, "mug_cyl_visual")
     env.reset()
-    second = _geom_rgba(env.session, "table_top")
-    assert np.allclose(second, env._last["table_rgba"], atol=1e-6)
+    second = _geom_rgba(env.session, "mug_cyl_visual")
+    assert np.allclose(second, env._last["mug_rgba"], atol=1e-6)
     assert not np.allclose(first, second, atol=1e-5)
+    assert np.allclose(_geom_rgba(env.session, "table_top"), np.array([1.0, 1.0, 1.0, 1.0]))
 
 
 def test_arm_from_mug_x(env):
@@ -149,6 +150,17 @@ def test_overlap_after_settle(env):
     mujoco.mj_forward(env.session.sim.model, env.session.sim.data)
     assert env._spot_overlap()
     assert not env._is_legal()
+
+
+def test_mug_upright_on_table(env):
+    env.reset()
+    T = body_pose(env.session.sim, "mug")
+    up = T[:3, :3] @ np.array([0.0, 0.0, 1.0], dtype=np.float64)
+    c = float(np.clip(np.dot(up, np.array([0.0, 0.0, 1.0])), -1.0, 1.0))
+    tilt = float(np.degrees(np.arccos(c)))
+    z = float(T[2, 3])
+    assert tilt < 5.0
+    assert abs(z - 0.74) < 0.03
 
 
 def test_fallen_is_legal(env):

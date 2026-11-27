@@ -7,10 +7,26 @@ import numpy as np
 from PIL import Image
 
 
+def _render_named(sim, camera_name: str) -> np.ndarray:
+    saved = sim.config["camera"]["mjcf_name"]
+    sim.config["camera"]["mjcf_name"] = str(camera_name)
+    try:
+        return np.asarray(sim.render_rgb().pixels, dtype=np.uint8)
+    finally:
+        sim.config["camera"]["mjcf_name"] = saved
+
+
 class EpisodeBuffer:
-    def __init__(self, instruction: str, action_dt: float) -> None:
+    def __init__(
+        self,
+        instruction: str,
+        action_dt: float,
+        *,
+        second_camera: str | None = None,
+    ) -> None:
         self.instruction = instruction
         self.action_dt = float(action_dt)
+        self.second_camera = second_camera
         self._t: list[float] = []
         self._rgb: list[np.ndarray] = []
         self._state: list[np.ndarray] = []
@@ -21,10 +37,16 @@ class EpisodeBuffer:
         if q_act.shape != (16,):
             raise ValueError("action must have length 16")
         img = sim.render_rgb()
+        pixels = np.asarray(img.pixels, dtype=np.uint8)
+        if self.second_camera:
+            extra = _render_named(sim, self.second_camera)
+            if extra.shape[0] != pixels.shape[0]:
+                raise RuntimeError("second camera height must match primary")
+            pixels = np.concatenate([pixels, extra], axis=1)
         st = sim.read_state()
         q_state = joints.read_wm_state(st.qpos)
         self._t.append(float(st.sim_time))
-        self._rgb.append(np.asarray(img.pixels, dtype=np.uint8).copy())
+        self._rgb.append(pixels.copy())
         self._state.append(q_state.copy())
         self._action.append(q_act.copy())
 

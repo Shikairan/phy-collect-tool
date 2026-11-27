@@ -57,6 +57,20 @@ def attach(
     state: FreezeState = sim._collect_freeze
     model = sim.model
     free_j = set(free_joint_names)
+    follow = follow_actuators or {}
+    for slave_name, master_name in follow.items():
+        sid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, str(slave_name))
+        mid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, str(master_name))
+        if sid < 0 or mid < 0:
+            continue
+        master_jid = int(model.actuator_trnid[mid, 0])
+        master_jname = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, master_jid) or ""
+        if master_jname not in free_j:
+            continue
+        slave_jid = int(model.actuator_trnid[sid, 0])
+        slave_jname = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, slave_jid) or ""
+        if slave_jname:
+            free_j.add(slave_jname)
     frozen_q: list[int] = []
     frozen_d: list[int] = []
     if lock_floating_base:
@@ -88,13 +102,6 @@ def attach(
         for aid in range(model.nu):
             if int(model.actuator_trnid[aid, 0]) == jid:
                 free_act.add(aid)
-
-    follow = follow_actuators or {}
-    for slave_name, master_name in follow.items():
-        sid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, str(slave_name))
-        mid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, str(master_name))
-        if sid >= 0 and mid >= 0 and mid in free_act:
-            free_act.add(sid)
 
     hold = np.zeros(model.nu, dtype=np.float64)
     for aid in range(model.nu):

@@ -5,16 +5,14 @@
     <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3" markrgb="0.8 0.8 0.8" width="300" height="300"/>
     <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
     <material name="table_mat" rgba="0.55 0.38 0.22 1" reflectance="0.1"/>
-    <material name="thor_material_5" rgba="0.697481323 0.697481323 0.697481323 1" texuniform="false" roughness="0.67" metallic="0.0"/>
-    <material name="thor_material_6" rgba="1 1 1 1" texuniform="false" roughness="1.0" metallic="0.0"/>
-    <mesh name="thor_part_18" file="/home/data/mujoco-collect-tool/scenes/thor_kitchen/meshes/ai2thor/thor_part_18.obj" inertia="shell"/>
-    <mesh name="thor_part_19" file="/home/data/mujoco-collect-tool/scenes/thor_kitchen/meshes/ai2thor/thor_part_19.obj" inertia="shell"/>
+    <material name="mug_cyl_mat" rgba="0.85 0.85 0.85 1" roughness="0.4"/>
   </asset>
   <worldbody>
     <light pos="0.3 -0.2 2.8" dir="0 0 -1" directional="true"/>
     <geom name="floor" type="plane" size="0 0 0.05" material="groundplane" condim="3" friction="1 0.005 0.0001"/>
     <camera name="debug_side" pos="1.85 -0.85 1.35" xyaxes="0.6369 0.7710 0.0000 -0.1761 0.1455 0.9736" fovy="52"/>
     <camera name="debug_left" pos="-1.55 0.20 1.25" xyaxes="-0.0587 -0.9983 0.0000 0.3795 -0.0223 0.9249" fovy="50"/>
+    <camera name="debug_across" pos="0.10 1.98 1.32" xyaxes="-1 0 0 0 -0.333 0.943" fovy="48"/>
 
     <!-- Dining-table size 1.40 x 0.80 m; top surface z=0.74; front edge y=0.35 so mug stay on near rim. -->
     <body name="table" pos="0 0.75 0">
@@ -31,23 +29,17 @@
             contype="0" conaffinity="0" density="0"/>
     </body>
 
-    <body name="mug" pos="-0.10 0.42 0.74">
+    <body name="mug" pos="-0.10 0.38 0.74">
       <freejoint name="mug_freejoint"/>
-      <!-- Objects/Mug_77db6e4d from thor_kitchen -->
-      <body name="mug_mesh" pos="2.3638274e-07 -0.0127912859 0.0513870859">
-        <geom name="thor_part_18" type="mesh" mesh="thor_part_18" material="thor_material_5" group="1" contype="0" conaffinity="0" density="0"/>
-        <geom name="thor_part_19" type="mesh" mesh="thor_part_19" material="thor_material_6" group="1" contype="0" conaffinity="0" density="0"/>
-      </body>
-      <geom type="box" pos="0.0465002508 -1.01968017e-06 0.0518171931" quat="7.40670057e-06 -0.707105077 1.35128156e-06 0.707108485" size="0.0518174171 0.0203641349 0.00490658125" name="thor_collision_641" group="3" rgba="0 0 0 0" contype="1" conaffinity="1" friction=".65 .01 .001"/>
-      <geom type="box" pos="-0.0326244009 -0.0327735344 0.0518172937" quat="-0.270589983 -0.65328298 -0.270596882 0.65328381" size="0.0518174171 0.0203641541 0.00490658359" name="thor_collision_642" group="3" rgba="0 0 0 0" contype="1" conaffinity="1" friction=".65 .01 .001"/>
-      <geom type="box" pos="0.000149778822 -0.0602440544 0.0644794603" quat="0.707105077 7.13848032e-06 0.707108485 -1.08306002e-06" size="0.0352154076 0.0140872002 0.00986246403" name="thor_collision_643" group="3" rgba="0 0 0 0" contype="1" conaffinity="1" friction=".65 .01 .001"/>
-      <geom type="box" pos="0.0329253077 0.0327726432 0.0518175391" quat="-0.270589983 -0.65328298 -0.270596882 0.65328381" size="0.0518174171 0.0203641541 0.00490658359" name="thor_collision_644" group="3" rgba="0 0 0 0" contype="1" conaffinity="1" friction=".65 .01 .001"/>
-      <geom type="box" pos="2.90118118e-08 -5.15551273e-08 0.00602020323" quat="-2.4095641e-06 6.19282855e-06 1 4.28182784e-06" size="0.0436388254 0.042871885 0.00602020323" name="thor_collision_645" group="3" rgba="0 0 0 0" contype="1" conaffinity="1" friction=".65 .01 .001"/>
-      <geom type="box" pos="0.000149879341 -0.0463504479 0.0518170195" quat="0.500001971 0.500000439 -0.500003843 0.499993748" size="0.0518174171 0.0203641451 0.00490658125" name="thor_collision_646" group="3" rgba="0 0 0 0" contype="1" conaffinity="1" friction=".65 .01 .001"/>
-      <geom type="box" pos="0.000151027493 0.0463495567 0.0518178133" quat="0.500001971 0.500000439 -0.500003843 0.499993748" size="0.0518174171 0.0203641451 0.00490658125" name="thor_collision_647" group="3" rgba="0 0 0 0" contype="1" conaffinity="1" friction=".65 .01 .001"/>
-      <geom type="box" pos="-0.04619975 1.28468336e-07 0.0518176398" quat="7.40670057e-06 -0.707105077 1.35128156e-06 0.707108485" size="0.0518174171 0.0203641451 0.00490658125" name="thor_collision_648" group="3" rgba="0 0 0 0" contype="1" conaffinity="1" friction=".65 .01 .001"/>
-      <geom type="box" pos="0.032924019 -0.0327752999 0.0518169778" quat="0.653276963 0.270604508 0.653282429 -0.270600217" size="0.0518174171 0.0203641451 0.00490658125" name="thor_collision_649" group="3" rgba="0 0 0 0" contype="1" conaffinity="1" friction=".65 .01 .001"/>
-      <geom type="box" pos="-0.0326231122 0.0327744087 0.051817855" quat="0.653276963 0.270604508 0.653282429 -0.270600217" size="0.0518174171 0.0203641451 0.00490658125" name="thor_collision_650" group="3" rgba="0 0 0 0" contype="1" conaffinity="1" friction=".65 .01 .001"/>
+      <!-- Upright box 5×5×12 cm, faces along +X/+Y. Origin is the bottom face; body name stays mug. -->
+      <geom name="mug_cyl_visual" type="box" pos="0 0 0.06" size="0.025 0.025 0.06" material="mug_cyl_mat" group="1" contype="0" conaffinity="0" density="0"/>
+      <geom name="mug_cyl_collision" type="box" pos="0 0 0.06" size="0.025 0.025 0.06" group="3" rgba="0 0 0 0" contype="1" conaffinity="1" condim="4" friction="2 0.5 0.05"/>
     </body>
   </worldbody>
+  <contact>
+    <pair geom1="mug_cyl_collision" geom2="right_dex1_finger_1_collision" condim="6" friction="4 4 0.2" solref="0.008 1" solimp="0.97 0.995 0.001 0.5 2"/>
+    <pair geom1="mug_cyl_collision" geom2="right_dex1_finger_2_collision" condim="6" friction="4 4 0.2" solref="0.008 1" solimp="0.97 0.995 0.001 0.5 2"/>
+    <pair geom1="mug_cyl_collision" geom2="left_dex1_finger_1_collision" condim="6" friction="4 4 0.2" solref="0.008 1" solimp="0.97 0.995 0.001 0.5 2"/>
+    <pair geom1="mug_cyl_collision" geom2="left_dex1_finger_2_collision" condim="6" friction="4 4 0.2" solref="0.008 1" solimp="0.97 0.995 0.001 0.5 2"/>
+  </contact>
 </mujocoinclude>

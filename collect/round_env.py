@@ -14,6 +14,7 @@ _WHITE = np.array([1.0, 1.0, 1.0, 1.0], dtype=np.float64)
 _TABLE_TOP_CENTER = np.array([0.0, 0.75, 0.71], dtype=np.float64)
 _TABLE_TOP_HALF = np.array([0.70, 0.40, 0.03], dtype=np.float64)
 _EMBED_MARGIN = 0.001
+_EMBED_MARGIN_Z = 0.005
 
 
 def _load_yaml(path: Path) -> dict:
@@ -86,6 +87,12 @@ def _uniform_quat_wxyz(rng: np.random.Generator) -> np.ndarray:
         ],
         dtype=np.float64,
     )
+
+
+def _yaw_quat_wxyz(rng: np.random.Generator) -> np.ndarray:
+    yaw = float(rng.uniform(0.0, 2.0 * np.pi))
+    half = 0.5 * yaw
+    return np.array([np.cos(half), 0.0, 0.0, np.sin(half)], dtype=np.float64)
 
 
 def _geom_name(model: mujoco.MjModel, gid: int) -> str:
@@ -171,16 +178,26 @@ class RoundEnv:
         lo = np.asarray(box["xyz_min"], dtype=np.float64)
         hi = np.asarray(box["xyz_max"], dtype=np.float64)
         mug_xyz = self.rng.uniform(lo, hi)
-        mug_quat = _uniform_quat_wxyz(self.rng)
+        if bool(self.cfg.get("mug_upright", False)):
+            mug_xyz[2] = float(self.cfg["mug_z"])
+            if bool(self.cfg.get("mug_axis_aligned", False)):
+                mug_quat = np.array([1.0, 0.0, 0.0, 0.0], dtype=np.float64)
+            else:
+                mug_quat = _yaw_quat_wxyz(self.rng)
+        else:
+            mug_quat = _uniform_quat_wxyz(self.rng)
         s_lo = np.asarray(self.cfg["spot_xy_min"], dtype=np.float64)
         s_hi = np.asarray(self.cfg["spot_xy_max"], dtype=np.float64)
         spot_xy = self.rng.uniform(s_lo, s_hi)
         r_lo = np.asarray(self.cfg["rgba_min"], dtype=np.float64)
         r_hi = np.asarray(self.cfg["rgba_max"], dtype=np.float64)
         mug_rgba = self.rng.uniform(r_lo, r_hi)
-        table_rgba = self.rng.uniform(r_lo, r_hi)
         mug_rgba[3] = 1.0
-        table_rgba[3] = 1.0
+        if "table_rgba" in self.cfg:
+            table_rgba = np.asarray(self.cfg["table_rgba"], dtype=np.float64).reshape(4).copy()
+        else:
+            table_rgba = self.rng.uniform(r_lo, r_hi)
+            table_rgba[3] = 1.0
         return {
             "mug_xyz": mug_xyz,
             "mug_quat": mug_quat,
@@ -280,7 +297,8 @@ class RoundEnv:
     def _embedded_in_table(self) -> bool:
         sim = self.session.sim
         p = np.asarray(sim.data.xpos[body_id(sim.model, self._mug)], dtype=np.float64)
-        half = _TABLE_TOP_HALF - _EMBED_MARGIN
+        margin = np.array([_EMBED_MARGIN, _EMBED_MARGIN, _EMBED_MARGIN_Z], dtype=np.float64)
+        half = _TABLE_TOP_HALF - margin
         delta = np.abs(p - _TABLE_TOP_CENTER)
         return bool(np.all(delta < half))
 

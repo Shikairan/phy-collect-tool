@@ -9,6 +9,14 @@ build/
 
 # 采集产物（体积大，不纳入版本库；元数据在变更日志中说明）
 episodes/
+*.mp4
+*.npy
+*.npz
+
+# 大场景资源（本地自备；见 docs/历史修改与测试记录.md）
+scenes/thor_kitchen/
+scenes/*.zip
+scenes/*.tar.gz
 
 # 本地/秘密
 .env
